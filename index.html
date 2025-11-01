@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Visionary's Journey - An Interactive Exploration</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #2c3e50;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 20px;
+            height: fit-content;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+
+        .main-content {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            max-width: 800px;
+        }
+
+        .concept-map {
+            margin-bottom: 30px;
+        }
+
+        .concept-node {
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+            font-size: 14px;
+        }
+
+        .concept-node.unlocked {
+            background: #e8f5e9;
+            border-left-color: #4caf50;
+        }
+
+        .concept-node.locked {
+            background: #f5f5f5;
+            color: #999;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .concept-node.current {
+            background: #fff3e0;
+            border-left-color: #ff9800;
+            font-weight: 600;
+        }
+
+        .story-mode {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .analysis-mode {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .choice-container {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .choice-button {
+            display: block;
+            width: 100%;
+            padding: 15px 20px;
+            margin: 10px 0;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-size: 16px;
+        }
+
+        .choice-button:hover {
+            border-color: #667eea;
+            transform: translateX(5px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s ease;
+        }
+
+        .calibration-screen {
+            text-align: center;
+            padding: 60px 40px;
+        }
+
+        .calibration-screen h1 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .calibration-question {
+            margin: 40px 0;
+            text-align: left;
+        }
+
+        .calibration-question h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .insight-badge {
+            display: inline-block;
+            background: #ffd700;
+            color: #333;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .reflection-journal {
+            margin-top: 20px;
+            padding: 20px;
+            background: #fff8e1;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .completion-certificate {
+            text-align: center;
+            padding: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+        }
+
+        .completion-certificate h2 {
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+
+        .path-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin: 10px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 1024px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                position: relative;
+                top: 0;
+                max-height: none;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .stat-display {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script>
+        // Complete knowledge graph structure
+        const podcastContent = {
+            concepts: {
+                ecology: {
+                    id: 'ecology',
+                    title: 'Ecology of Visions',
+                    description: 'How traditional cultures created containers for visionary experience',
+                    complexity: 1,
+                    prereqs: [],
+                    unlocked: false
+                },
+                joan: {
+                    id: 'joan',
+                    title: 'Joan of Arc\'s Story',
+                    description: 'The bridge between honouring and persecuting visionaries',
+                    complexity: 2,
+                    prereqs: ['ecology'],
+                    unlocked: false
+                },
+                dead: {
+                    id: 'dead',
+                    title: 'Dialogue with the Dead',
+                    description: 'Why ancestors matter and what happens when we forget them',
+                    complexity: 2,
+                    prereqs: ['ecology'],
+                    unlocked: false
+                },
+                numbness: {
+                    id: 'numbness',
+                    title: 'Modernity Requires Numbness',
+                    description: 'How industrialisation demanded we stop feeling',
+                    complexity: 3,
+                    prereqs: ['joan', 'dead'],
+                    unlocked: false
+                },
+                sensitivity: {
+                    id: 'sensitivity',
+                    title: 'Persecution of Sensitivity',
+                    description: 'Why highly sensitive people became pathologised',
+                    complexity: 4,
+                    prereqs: ['numbness'],
+                    unlocked: false
+                },
+                fringe: {
+                    id: 'fringe',
+                    title: 'The Vital Fringe',
+                    description: 'Why culture needs those who see differently',
+                    complexity: 5,
+                    prereqs: ['sensitivity'],
+                    unlocked: false
+                }
+            },
+
+            scenarios: {
+                opening: {
+                    id: 'opening',
+                    type: 'story',
+                    unlocksConcept: 'ecology',
+                    content: {
+                        title: 'The Conference',
+                        text: `You're at an academic conference on cultural anthropology. During lunch break, an older researcher from the Solomon Islands tells you about her grandmother's role as a dream interpreter in their village. 
+
+"Every morning," she says, "the community would gather. My grandmother would share what she'd seen in the night—warnings, guidance, predictions. This wasn't unusual. It was how decisions got made."
+
+A younger colleague interjects: "But surely modern governance is more reliable than dream interpretation?"
+
+The researcher smiles. "My grandmother predicted the tsunami of 2013 three weeks early. The government sensors gave us four minutes."
+
+The table goes quiet. You realise you're witnessing a clash between two completely different understandings of how knowledge works.`,
+                        emotionalArc: 'curiosity → discomfort → wonder',
+                        teachingFunction: 'Sets up the core tension: what if visions were normal?'
+                    },
+                    choices: [
+                        {
+                            text: 'Ask the researcher more about how her culture treated dreamers',
+                            leads: 'ecology_deep',
+                            pathType: 'scholar',
+                            reasoning: 'Shows willingness to learn from Indigenous knowledge'
+                        },
+                        {
+                            text: 'Wonder privately what this means for your own weird experiences',
+                            leads: 'ecology_personal',
+                            pathType: 'practitioner',
+                            reasoning: 'Connects abstract concept to lived experience'
+                        },
+                        {
+                            text: 'Defend the scientific method—while acknowledging the coincidence',
+                            leads: 'ecology_skeptic',
+                            pathType: 'novice',
+                            reasoning: 'Maintains critical thinking while staying open'
+                        }
+                    ]
+                },
+
+                ecology_deep: {
+                    id: 'ecology_deep',
+                    type: 'analysis',
+                    unlocksConcept: 'joan',
+                    content: {
+                        title: 'What an Ecology of Visions Looks Like',
+                        text: `The researcher explains that in Iroquois culture, dreams weren't just personal—they were political intelligence. The community had specific rituals for "dreaming true."
+
+In 15th century France (before Joan's time), villages had sacred groves where saints might speak to you. This wasn't rare or suspect—it was part of the social fabric.
+
+What makes these "ecologies"? 
+
+1. **Expectation**: Visions were normal, not pathological
+2. **Structure**: Clear roles for those who receive and those who interpret
+3. **Integration**: Visions informed real decisions (where to hunt, when to plant, who to trust)
+4. **Accountability**: Seers were judged by results over time, not single predictions
+
+The key insight: these cultures didn't just tolerate visionaries—they *required* them to function.`,
+                        emotionalArc: 'intellectual interest → recognition of pattern',
+                        teachingFunction: 'Establishes baseline of what was lost'
+                    },
+                    choices: [
+                        {
+                            text: 'But Joan of Arc got burned. What changed?',
+                            leads: 'joan_tragedy',
+                            pathType: 'scholar'
+                        },
+                        {
+                            text: 'This explains why I felt crazy for years...',
+                            leads: 'modern_isolation',
+                            pathType: 'practitioner'
+                        }
+                    ]
+                },
+
+                ecology_personal: {
+                    id: 'ecology_personal',
+                    type: 'story',
+                    unlocksConcept: 'joan',
+                    content: {
+                        title: 'Your Own Experience',
+                        text: `Later that night in your hotel room, you think about the dream you had three nights before your sister's car accident. The one where you saw broken glass and smelled hospital antiseptic.
+
+You'd texted her: "Please drive carefully this week." She'd replied with a laughing emoji.
+
+Then the call came. She was fine—minor cuts—but the dream's precision still haunts you.
+
+You never told anyone the full story. How do you explain that without sounding unhinged? In a culture with no container for such things, the only options seem to be:
+
+1. Dismiss it as coincidence (and feel dishonest)
+2. Claim you're psychic (and feel ridiculous)
+3. Stay silent (and feel isolated)
+
+What if there was a fourth option? What if this capacity was normal, expected, integrated into how communities function?`,
+                        emotionalArc: 'private recognition → loneliness → hope',
+                        teachingFunction: 'Makes abstract concept immediately personal'
+                    },
+                    choices: [
+                        {
+                            text: 'Research historical examples of vision cultures',
+                            leads: 'joan_bridge',
+                            pathType: 'scholar'
+                        },
+                        {
+                            text: 'Consider: Who in my life could hold this?',
+                            leads: 'finding_container',
+                            pathType: 'practitioner'
+                        }
+                    ]
+                },
+
+                ecology_skeptic: {
+                    id: 'ecology_skeptic',
+                    type: 'analysis',
+                    unlocksConcept: 'joan',
+                    content: {
+                        title: 'The Skeptic\'s Dilemma',
+                        text: `You argue that the scientific method has saved countless lives—antibiotics, vaccines, surgery. Dreams might occasionally align with reality through probability, but that's not a basis for governance.
+
+The researcher nods. "True. And my grandmother used antibiotics when she got pneumonia. This isn't either/or."
+
+She continues: "But consider—your science is brilliant at manipulating matter. Less brilliant at navigating human systems. We have more data than ever, and we're more anxious, divided, and ecologically destructive than ever. What if some types of knowledge don't fit in peer-reviewed journals?"
+
+You're forced to admit: the modern world *is* sleepwalking toward catastrophe despite unprecedented information. 
+
+The question isn't "are visions real?" It's "what ways of knowing have we lost, and what's the cost?"`,
+                        emotionalArc: 'defensive → grudging admission → curious',
+                        teachingFunction: 'Doesn\'t force belief, but questions what we\'ve sacrificed'
+                    },
+                    choices: [
+                        {
+                            text: 'Okay, but surely we\'ve evolved past needing that',
+                            leads: 'joan_tragedy',
+                            pathType: 'novice'
+                        },
+                        {
+                            text: 'So when exactly did we decide visions were pathological?',
+                            leads: 'joan_bridge',
+                            pathType: 'scholar'
+                        }
+                    ]
+                },
+
+                joan_tragedy: {
+                    id: 'joan_tragedy',
+                    type: 'story',
+                    unlocksConcept: 'dead',
+                    content: {
+                        title: 'Joan: When the Container Collapsed',
+                        text: `Joan of Arc was born in 1412 in Lorraine, France—a region still steeped in animistic practice. Behind her house was a fairy tree where children played and adults made offerings. Saints spoke in the rustling of beech leaves.
+
+At 13, Joan began hearing voices in her father's garden. She heard St Catherine, St Margaret, St Michael. They told her she'd help crown the French king.
+
+Here's what's remarkable: *this wasn't immediately seen as crazy*. 
+
+Prophecy was expected. There were many visionaries at the time. When Joan finally approached the dauphin, she was tested—but tested for *authenticity*, not sanity. Does she know things she couldn't know? Do her visions align with orthodox theology?
+
+She passed. For a brief window, Joan operated within a functioning (if strained) ecology of visions.
+
+But by 1431, when she was captured, that ecology had shifted. The same church authorities who once validated her now needed to destroy her. Why? Because she threatened *control*. If any peasant girl can receive direct divine instruction, what's the point of the institutional church?
+
+Joan was interrogated for weeks by the greatest theological minds in Europe—all desperately trying to prove her visions were demonic. When that failed, they burned her anyway.
+
+The charge? Heresy. The real crime? Being a vessel for powers beyond institutional control.`,
+                        emotionalArc: 'wonder → hope → horror → rage',
+                        teachingFunction: 'Shows the transition from ecology to persecution'
+                    },
+                    choices: [
+                        {
+                            text: 'Why did it take the church specifically to destroy her?',
+                            leads: 'control_narrative',
+                            pathType: 'scholar'
+                        },
+                        {
+                            text: 'What happened to all the OTHER visionaries?',
+                            leads: 'witch_trials',
+                            pathType: 'novice'
+                        },
+                        {
+                            text: 'This is still happening. I\'ve seen it.',
+                            leads: 'modern_persecution',
+                            pathType: 'practitioner'
+                        }
+                    ]
+                },
+
+                joan_bridge: {
+                    id: 'joan_bridge',
+                    type: 'analysis',
+                    unlocksConcept: 'dead',
+                    content: {
+                        title: 'The 17th Century Shift',
+                        text: `Something changed between 1400 and 1700. Not gradually—suddenly. Three concurrent movements:
+
+**1. The Protestant Reformation**
+- Spirit possession purged from European culture
+- Direct divine experience reserved for scriptural study only
+- Mediumship became "demonic"
+
+**2. The Scientific Revolution**
+- The first medical text on "hysteria" was written by a doctor who witnessed witch trials
+- What churches called demonic possession, medicine called pathology
+- Same judgment, different vocabulary
+
+**3. The Rise of Industrialisation**
+- Factories needed conforming, predictable bodies
+- Sensitivity became liability
+- Those who heard voices couldn't sit at assembly lines for 14 hours
+
+Joan sits right at this inflection point. Born into a world that still had space for her gifts, dead in a world that couldn't tolerate them.
+
+The researcher's grandmother in the Solomon Islands? She lived in the last remnants of that older world. But even there, modernity is arriving.`,
+                        emotionalArc: 'historical curiosity → pattern recognition → dread',
+                        teachingFunction: 'Shows persecution wasn\'t accidental—it was necessary for modernity'
+                    },
+                    choices: [
+                        {
+                            text: 'Why did they need to destroy sensitivity specifically?',
+                            leads: 'numbness_requirement',
+                            pathType: 'scholar'
+                        },
+                        {
+                            text: 'So the witch trials weren\'t about Satan—they were about progress?',
+                            leads: 'witch_trials',
+                            pathType: 'novice'
+                        }
+                    ]
+                },
+
+                witch_trials: {
+                    id: 'witch_trials',
+                    type: 'story',
+                    unlocksConcept: 'numbness',
+                    content: {
+                        title: 'The Mountain of Bones',
+                        text: `We think of witch trials as medieval superstition. But they peaked in the 1600s—concurrent with the Enlightenment, the Scientific Revolution, the height of "reason."
+
+Hundreds of thousands executed, possibly millions. But here's what's rarely discussed:
+
+The 17th century also saw:
+- The Thirty Years War (8 million dead)
+- The Ming-Qing transition (25 million dead)
+- The acceleration of the slave trade
+- The beginning of industrial warfare
+
+The German witch trials literally arose as explanation for the horror of the Thirty Years War. It was so brutal, so incomprehensible, it *had* to be witchcraft.
+
+But what if we have it backwards?
+
+What if the witch trials weren't about explaining violence—they were about *enabling* it?
+
+In most traditional cultures, there are intermediaries who dialogue with the dead. They ensure ancestors are honoured, fed, remembered. When the dead are forgotten, some traditions teach they grow hungry. They possess the living. They drive endless appetites.
+
+The 17th century stopped honouring the dead. Stopped listening to those who spoke for the dead. And then wondered why everyone was possessed by unprecedented bloodlust.
+
+The witch trials didn't explain the violence. They were *part* of the violence—the systemic destruction of those who might have helped culture process its grief.`,
+                        emotionalArc: 'historical interest → horror → metaphysical dread',
+                        teachingFunction: 'Connects persecution to unprocessed cultural trauma'
+                    },
+                    choices: [
+                        {
+                            text: 'Are you saying the dead are... real? And hungry?',
+                            leads: 'dead_literal',
+                            pathType: 'novice'
+                        },
+                        {
+                            text: 'This explains modern culture\'s frantic forward momentum',
+                            leads: 'forward_flight',
+                            pathType: 'scholar'
+                        },
+                        {
+                            text: 'I need to know more about working with ancestors',
+                            leads: 'ancestor_practice',
+                            pathType: 'practitioner'
+                        }
+                    ]
+                },
+
+                numbness_requirement: {
+                    id: 'numbness_requirement',
+                    type: 'analysis',
+                    unlocksConcept: 'sensitivity',
+                    content: {
+                        title: 'Why Modernity Needs You Numb',
+                        text: `Dr Mayfariang: "Spirit possession violates modernity's plan for the orderly, industrial, and state-disciplined body."
+
+Think about what modernity requires:
+
+**To enslave human beings** → you must be numb to their suffering
+**To destroy ecosystems** → you must be numb to the screams of the forest
+**To work in factories** → you must be numb to soul-crushing repetition
+**To kill with modern weapons** → you must be numb to impossibly loud carnage
+**To vivisect animals** → you must be numb to their terror
+
+Modern culture had to create numbness. The alternative was paralysis.
+
+But bodies resist. Some bodies won't numb. Some nervous systems stay permeable, sensitive, feeling. These are the bodies that shake, that hear voices, that can't conform.
+
+Modernity has two options:
+1. Change the system to honour sensitivity
+2. Pathologise the sensitive
+
+Guess which one happened?
+
+This is why "highly sensitive person" is framed as a deficit. Why "empath" is mocked. Why visionaries are diagnosed.
+
+It's not that something is wrong with sensitive people. It's that sensitive people reveal something is wrong with modernity.`,
+                        emotionalArc: 'intellectual → visceral understanding → grief',
+                        teachingFunction: 'Core thesis—persecution serves systemic numbness'
+                    },
+                    choices: [
+                        {
+                            text: 'So HSPs are cultural antibodies? Trying to fight infection?',
+                            leads: 'sensitivity_function',
+                            pathType: 'scholar'
+                        },
+                        {
+                            text: 'This is my whole life. This explains everything.',
+                            leads: 'personal_recognition',
+                            pathType: 'practitioner'
+                        }
+                    ]
+                },
+
+                sensitivity_function: {
+                    id: 'sensitivity_function',
+                    type: 'analysis',
+                    unlocksConcept: 'fringe',
+                    content: {
+                        title: 'The Seer\'s Role',
+                        text: `Walter Brueggemann: "The prophet serves to offer symbols adequate to confront the horror and massiveness of the experience that evokes numbness."
+
+Translation: The seer's job is to WAKE CULTURE UP.
+
+In traditional societies, sensitivity was distributed:
+- Hunters needed sensitivity to track animals
+- Healers needed sensitivity to feel illness
+- Leaders needed sensitivity to feel the kingdom as their own body
+- Everyone needed sensitivity to navigate dreams, read weather, choose medicines
+
+But modernity outsourced sensitivity. We gave it to:
+- Artists (who we underpay and mock when they "lose it")
+- Therapists (who contain everyone's feelings but are rarely thanked)
+- "Crazy people" (who we medicate and marginalise)
+
+The seers cry out: "Wake up! Troy is falling! You're sleepwalking to catastrophe!"
+
+And culture responds: "You need medication. Here, take this so you can go back to work."
+
+But what if the fringe—the conspiracy theorists, the doomsayers, the weird ones—aren't symptoms of cultural sickness? What if they're *immune responses*?
+
+What if their job is to embody what the dominant culture refuses to feel?`,
+                        emotionalArc: 'analytical → sudden recognition → hope',
+                        teachingFunction: 'Reframes "fringe" as necessary cultural function'
+                    },
+                    choices: [
+                        {
+                            text: 'Even conspiracy theorists? Even the harmful fringe?',
+                            leads: 'fringe_paradox',
+                            pathType: 'scholar'
+                        },
+                        {
+                            text: 'How do I honour this in myself without going unmoored?',
+                            leads: 'anchored_practice',
+                            pathType: 'practitioner'
+                        }
+                    ]
+                },
+
+                fringe_paradox: {
+                    id: 'fringe_paradox',
+                    type: 'analysis',
+                    unlocksConcept: null, // Final concept
+                    content: {
+                        title: 'Holding Necessary Difference',
+                        text: `This is where it gets uncomfortable.
+
+Yes, even conspiracy theorists. Even problematic fringe movements. Here's why:
+
+**The fringe doesn't need to be right to serve a function.**
+
+When mainstream culture becomes too rigid, too controlled, too conformist—the fringe absorbs and expresses what can't be said. Sometimes brilliantly. Sometimes disastrously. 
+
+Example: Anti-vax movements are responding to something real—medical establishments HAVE lied, corporations DO prioritise profit over safety, informed consent HAS been violated. The specific conclusions might be wrong, but the underlying feeling of "we're not being told the truth" is valid.
+
+The solution isn't to mock them into silence. It's to:
+
+1. Acknowledge the real concerns underneath
+2. Build trustworthy institutions (hard work)
+3. Maintain cultural permeability so "fringe" ideas can be tested, not just suppressed
+
+Scientific history is full of ideas that were "fringe" before they were mainstream:
+- Germ theory (mocked)
+- Continental drift (ridiculed)
+- Ecological interconnection (dismissed as mystical)
+
+The person saying "the emperor has no clothes" is vital—even when they're sometimes wrong, even when they're sometimes annoying, even when their delivery is imperfect.
+
+This doesn't mean "anything goes." It means: Diverse ecology requires ACTUAL diversity, not just demographic diversity that thinks identically.
+
+Can you hold space for people who see differently, without requiring them to see like you?`,
+                        emotionalArc: 'resistance → discomfort → expanded capacity',
+                        teachingFunction: 'Final test—can you hold paradox?'
+                    },
+                    choices: [
+                        {
+                            text: 'I understand now. Completion.',
+                            leads: 'completion_scholar',
+                            pathType: 'scholar'
+                        },
+                        {
+                            text: 'This is terrifying. But necessary.',
+                            leads: 'completion_honest',
+                            pathType: 'scholar'
+                        }
+                    ]
+                },
+
+                anchored_practice: {
+                    id: 'anchored_practice',
+                    type: 'story',
+                    unlocksConcept: null,
+                    content: {
+                        title: 'What Anchors Look Like',
+                        text: `You ask the researcher: "How did your grandmother avoid becoming unmoored? How do I develop this capacity without losing my mind?"
+
+She smiles. "Wrong question. Right question is: What was her container?"
+
+Her grandmother:
+- Studied with elders for 20 years before being recognised
+- Brought all dreams to community council for interpretation
+- Was judged by results over decades, not viral moments
+- Lived simply, with no financial incentive to exaggerate
+- Had peers who would call her out if she got grandiose
+
+Compare that to modern "psychics":
+- Self-declared after one powerful experience
+- No peer review, no accountability structure
+- Financial incentive to keep followers believing
+- Social media rewards increasingly dramatic claims
+- No elders to say "That's your ego, not spirit"
+
+**The difference isn't the gift. It's the container.**
+
+In your life right now:
+- Who could hold this with you?
+- How would you test your own intuitions over time?
+- What practices keep you grounded?
+- How do you distinguish between "something told me" and "I want it to be true"?
+
+These aren't gatekeeping questions. They're survival questions.
+
+Because the gift without the container is just a different kind of numbness—spiritual bypassing, grandiosity, delusion.
+
+The sensitive person's task isn't to shut down. It's to find or build an ecology that can hold what you're receiving.
+
+Start small. One friend who gets it. One practice that grounds you. One commitment to reality-testing your visions.
+
+The work of our generation might be: rebuilding ecologies of vision in the ruins of modernity.`,
+                        emotionalArc: 'urgent seeking → practical grounding → hope',
+                        teachingFunction: 'Provides actionable pathway forward'
+                    },
+                    choices: [
+                        {
+                            text: 'I\'m ready to begin this work. Show me completion.',
+                            leads: 'completion_practitioner',
+                            pathType: 'practitioner'
+                        }
+                    ]
+                },
+
+                completion_scholar: {
+                    id: 'completion_scholar',
+                    type: 'completion',
+                    completion: {
+                        pathType: 'Scholar',
+                        title: 'The Scholar\'s Path',
+                        insights: [
+                            'Visionary experience was normal in most of human history',
+                            'The 17th century marked systematic persecution',
+                            'Modernity requires numbness to function',
+                            'Sensitivity is response to systemic dysfunction',
+                            'The fringe serves necessary cultural function',
+                            'Holding paradox is prerequisite for wisdom'
+                        ],
+                        nextSteps: 'You\'ve grasped the intellectual architecture. Now: Find one person doing this embodied work. Interview them. Notice what they understand that didn\'t make it into books.'
+                    }
+                },
+
+                completion_practitioner: {
+                    id: 'completion_practitioner',
+                    type: 'completion',
+                    completion: {
+                        pathType: 'Practitioner',
+                        title: 'The Practitioner\'s Path',
+                        insights: [
+                            'Your sensitivity isn\'t pathology',
+                            'You need specific containers, not just validation',
+                            'Visions must be tested in reality',
+                            'Grandiosity is the shadow of uncontained gift',
+                            'Community accountability prevents spiritual grift',
+                            'This work is multi-generational'
+                        ],
+                        nextSteps: 'Begin: Find one other person working with these questions. Meet monthly. Share experiences. Test intuitions. Build the container together.'
+                    }
+                }
+            }
+        };
+
+        // Game State Management
+        let gameState = (() => {
+            const saved = localStorage.getItem('visionaryJourney');
+            return saved ? JSON.parse(saved) : {
+                currentScenario: null,
+                unlockedConcepts: [],
+                visitedScenarios: [],
+                pathType: null,
+                insights: 0,
+                calibrationComplete: false,
+                reflections: [],
+                calibrationResponses: []
+            };
+        })();
+
+        function saveGameState() {
+            localStorage.setItem('visionaryJourney', JSON.stringify(gameState));
+        }
+
+        function updateGameState(updates) {
+            gameState = { ...gameState, ...updates };
+            saveGameState();
+            render();
+        }
+
+        // Calibration Logic
+        const calibrationQuestions = [
+            {
+                q: "When you encounter something that challenges your worldview:",
+                options: [
+                    { text: "I need peer-reviewed evidence", type: "scholar" },
+                    { text: "I check how it feels in my body", type: "practitioner" },
+                    { text: "I'm sceptical but curious", type: "novice" }
+                ]
+            },
+            {
+                q: "Your friend says they predicted their grandfather's death in a dream:",
+                options: [
+                    { text: "Fascinating—what does anthropology say about this?", type: "scholar" },
+                    { text: "I've had similar experiences", type: "practitioner" },
+                    { text: "Probably coincidence, but interesting", type: "novice" }
+                ]
+            },
+            {
+                q: "What draws you most to exploring visionary experience?",
+                options: [
+                    { text: "Understanding cultural history", type: "scholar" },
+                    { text: "Making sense of my own experiences", type: "practitioner" },
+                    { text: "Genuine curiosity despite scepticism", type: "novice" }
+                ]
+            }
+        ];
+
+        function handleCalibrationAnswer(type) {
+            const newResponses = [...gameState.calibrationResponses, type];
+            updateGameState({ calibrationResponses: newResponses });
+
+            if (newResponses.length === calibrationQuestions.length) {
+                setTimeout(() => {
+                    const pathCounts = { novice: 0, scholar: 0, practitioner: 0 };
+                    newResponses.forEach(r => pathCounts[r]++);
+                    const dominantPath = Object.keys(pathCounts).reduce((a, b) => 
+                        pathCounts[a] > pathCounts[b] ? a : b
+                    );
+
+                    updateGameState({
+                        calibrationComplete: true,
+                        pathType: dominantPath,
+                        currentScenario: 'opening'
+                    });
+                }, 500);
+            }
+        }
+
+        function handleChoice(nextScenarioId, choiceText) {
+            const currentScenarioData = podcastContent.scenarios[gameState.currentScenario];
+            const newUnlocked = currentScenarioData.unlocksConcept 
+                ? [...gameState.unlockedConcepts, currentScenarioData.unlocksConcept]
+                : gameState.unlockedConcepts;
+
+            updateGameState({
+                currentScenario: nextScenarioId,
+                visitedScenarios: [...gameState.visitedScenarios, gameState.currentScenario],
+                unlockedConcepts: newUnlocked,
+                insights: gameState.insights + 1,
+                reflections: [...gameState.reflections, {
+                    scenario: gameState.currentScenario,
+                    choice: choiceText,
+                    timestamp: new Date().toISOString()
+                }]
+            });
+        }
+
+        function resetJourney() {
+            localStorage.removeItem('visionaryJourney');
+            gameState = {
+                currentScenario: null,
+                unlockedConcepts: [],
+                visitedScenarios: [],
+                pathType: null,
+                insights: 0,
+                calibrationComplete: false,
+                reflections: [],
+                calibrationResponses: []
+            };
+            render();
+        }
+
+        // Rendering Functions
+        function renderCalibrationScreen() {
+            const currentQuestionIndex = gameState.calibrationResponses.length;
+            const isComplete = currentQuestionIndex >= calibrationQuestions.length;
+
+            let html = `
+                <div class="main-content calibration-screen fade-in">
+                    <h1>The Visionary's Journey</h1>
+                    <p style="font-size: 1.2em; color: #666; margin-bottom: 40px;">
+                        An interactive exploration of how cultures honour—or destroy—those who see differently
+                    </p>
+            `;
+
+            if (!isComplete) {
+                const question = calibrationQuestions[currentQuestionIndex];
+                html += `
+                    <div class="calibration-question fade-in">
+                        <h3>${question.q}</h3>
+                        ${question.options.map(opt => `
+                            <button class="choice-button" onclick="handleCalibrationAnswer('${opt.type}')">
+                                ${opt.text}
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="fade-in" style="margin-top: 40px; color: #667eea;">
+                        <p>Calibrating your journey path...</p>
+                    </div>
+                `;
+            }
+
+            html += `</div>`;
+            return html;
+        }
+
+        function renderSidebar() {
+            const concepts = Object.values(podcastContent.concepts);
+            
+            return `
+                <div class="sidebar">
+                    <h2 style="margin-bottom: 20px; color: #667eea;">Journey Map</h2>
+                    
+                    <div class="stat-display">
+                        <div class="stat-box">
+                            <div class="stat-number">${gameState.insights}</div>
+                            <div class="stat-label">Insights</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-number">${gameState.unlockedConcepts.length}/6</div>
+                            <div class="stat-label">Concepts</div>
+                        </div>
+                    </div>
+
+                    <div class="concept-map">
+                        ${concepts.map(concept => {
+                            const isUnlocked = gameState.unlockedConcepts.includes(concept.id);
+                            const prereqsMet = concept.prereqs.every(p => gameState.unlockedConcepts.includes(p));
+                            const className = isUnlocked ? 'unlocked' : (prereqsMet ? 'available' : 'locked');
+                            
+                            return `
+                                <div class="concept-node ${className}">
+                                    <strong>${concept.title}</strong>
+                                    ${isUnlocked ? '<span class="insight-badge">✓</span>' : ''}
+                                    <div style="font-size: 12px; margin-top: 5px; color: #666;">
+                                        ${concept.description}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <div style="margin-top: 30px; padding: 15px; background: #f5f5f5; border-radius: 8px; font-size: 13px;">
+                        <strong>Your Path:</strong> ${gameState.pathType || 'Discovering...'}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderProgressBar() {
+            const total = Object.keys(podcastContent.scenarios).length - 3;
+            const current = gameState.visitedScenarios.length;
+            const percentage = (current / total) * 100;
+            
+            return `
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: ${percentage}%;"></div>
+                </div>
+            `;
+        }
+
+        function renderScenario() {
+            const scenario = podcastContent.scenarios[gameState.currentScenario];
+            if (!scenario) return '';
+
+            const isStory = scenario.type === 'story';
+            const containerClass = isStory ? 'story-mode' : 'analysis-mode';
+
+            let html = `
+                <div class="${containerClass}">
+                    <h2 style="margin-bottom: 20px;">${scenario.content.title}</h2>
+                    <div style="font-size: 1.1em; line-height: 1.8; white-space: pre-line;">
+                        ${scenario.content.text}
+                    </div>
+            `;
+
+            if (scenario.choices) {
+                html += `
+                    <div class="choice-container">
+                        <h3 style="margin-bottom: 15px; color: #333;">
+                            What resonates with you?
+                        </h3>
+                        ${scenario.choices.map((choice, idx) => `
+                            <button class="choice-button" onclick="handleChoice('${choice.leads}', '${choice.text.replace(/'/g, "\\'")}')">
+                                ${choice.text}
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            html += `</div>`;
+            return html;
+        }
+
+        function renderCompletion() {
+            const scenario = podcastContent.scenarios[gameState.currentScenario];
+            const completion = scenario.completion;
+
+            return `
+                <div class="main-content">
+                    <div class="completion-certificate fade-in">
+                        <h2>Journey Complete</h2>
+                        <div class="path-badge">
+                            You walked the ${completion.pathType} path
+                        </div>
+
+                        <div style="margin-top: 40px; text-align: left; background: rgba(255,255,255,0.1); padding: 30px; border-radius: 8px;">
+                            <h3 style="margin-bottom: 20px;">Insights Gained:</h3>
+                            ${completion.insights.map(insight => `
+                                <div style="margin-bottom: 15px; padding-left: 20px; position: relative;">
+                                    <span style="position: absolute; left: 0;">✦</span>
+                                    ${insight}
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div style="margin-top: 30px; padding: 20px; background: rgba(255,255,255,0.1); border-radius: 8px;">
+                            <h3 style="margin-bottom: 10px;">What's Next?</h3>
+                            <p>${completion.nextSteps}</p>
+                        </div>
+
+                        <div style="margin-top: 40px;">
+                            <p style="font-size: 14px; opacity: 0.8;">
+                                You made ${gameState.insights} choices across ${gameState.visitedScenarios.length} scenarios
+                            </p>
+                        </div>
+
+                        <button 
+                            onclick="resetJourney()"
+                            style="margin-top: 30px; padding: 15px 40px; background: white; color: #667eea; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer;"
+                        >
+                            Begin a New Journey
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function render() {
+            const root = document.getElementById('root');
+            
+            if (!gameState.calibrationComplete) {
+                root.innerHTML = renderCalibrationScreen();
+                return;
+            }
+
+            const currentScenario = podcastContent.scenarios[gameState.currentScenario];
+            
+            if (currentScenario?.type === 'completion') {
+                root.innerHTML = renderCompletion();
+                return;
+            }
+
+            root.innerHTML = `
+                <div class="app-container">
+                    ${renderSidebar()}
+                    <div class="main-content fade-in">
+                        ${renderProgressBar()}
+                        ${renderScenario()}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Initial render
+        document.addEventListener('DOMContentLoaded', () => {
+            render();
+        });
+    </script>
+</body>
+</html>
