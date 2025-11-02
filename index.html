@@ -3,8 +3,48 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Visionary's Journey - An Interactive Exploration</title>
+    <meta name="description" content="An interactive exploration of how cultures honour or destroy those who see differently, based on The Emerald podcast">
+    <title>The Visionary's Journey - Interactive Learning Experience</title>
     <style>
+        /* CSS Variables for easy theme management and high contrast mode */
+        :root {
+            --primary-color: #4a5568;
+            --primary-dark: #2d3748;
+            --accent-color: #2b6cb0;
+            --accent-hover: #2c5282;
+            --success-color: #2f855a;
+            --background: #ffffff;
+            --surface: #f7fafc;
+            --text-primary: #1a202c;
+            --text-secondary: #4a5568;
+            --border: #e2e8f0;
+            --focus-ring: #4299e1;
+            
+            /* WCAG AAA compliant colors */
+            --contrast-bg-story: #2c5282;
+            --contrast-bg-analysis: #2c5282;
+            --contrast-text-on-dark: #ffffff;
+        }
+
+        /* High contrast mode support */
+        @media (prefers-contrast: high) {
+            :root {
+                --primary-color: #000000;
+                --text-primary: #000000;
+                --border: #000000;
+            }
+        }
+
+        /* Reduced motion support */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Base styles */
         * {
             margin: 0;
             padding: 0;
@@ -14,215 +54,245 @@
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
             line-height: 1.6;
-            color: #2c3e50;
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            min-height: 100vh;
+            color: var(--text-primary);
+            background: var(--surface);
+            font-size: 18px; /* Larger base font for readability */
         }
 
+        /* Skip to main content link */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--accent-color);
+            color: white;
+            padding: 8px 16px;
+            text-decoration: none;
+            font-weight: bold;
+            z-index: 1000;
+        }
+
+        .skip-link:focus {
+            top: 0;
+        }
+
+        /* Main layout */
         .app-container {
             max-width: 1400px;
             margin: 0 auto;
             padding: 20px;
             display: grid;
-            grid-template-columns: 300px 1fr;
+            grid-template-columns: 320px 1fr;
             gap: 30px;
             min-height: 100vh;
-        }
-
-        .sidebar {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            position: sticky;
-            top: 20px;
-            height: fit-content;
-            max-height: calc(100vh - 40px);
-            overflow-y: auto;
-        }
-
-        .main-content {
-            background: white;
-            padding: 40px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            max-width: 800px;
-        }
-
-        .concept-map {
-            margin-bottom: 30px;
-        }
-
-        .concept-node {
-            padding: 12px;
-            margin: 8px 0;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            border-left: 4px solid transparent;
-            font-size: 14px;
-        }
-
-        .concept-node.unlocked {
-            background: #e8f5e9;
-            border-left-color: #4caf50;
-        }
-
-        .concept-node.locked {
-            background: #f5f5f5;
-            color: #999;
-            cursor: not-allowed;
-            opacity: 0.6;
-        }
-
-        .concept-node.current {
-            background: #fff3e0;
-            border-left-color: #ff9800;
-            font-weight: 600;
-        }
-
-        .story-mode {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 30px;
-            border-radius: 12px;
-            margin-bottom: 30px;
-        }
-
-        .analysis-mode {
-            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-            color: white;
-            padding: 30px;
-            border-radius: 12px;
-            margin-bottom: 30px;
-        }
-
-        .choice-container {
-            margin-top: 30px;
-            padding: 20px;
-            background: #f8f9fa;
-            border-radius: 8px;
-        }
-
-        .choice-button {
-            display: block;
-            width: 100%;
-            padding: 15px 20px;
-            margin: 10px 0;
-            background: white;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-align: left;
-            font-size: 16px;
-        }
-
-        .choice-button:hover {
-            border-color: #667eea;
-            transform: translateX(5px);
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-        }
-
-        .progress-bar {
-            height: 8px;
-            background: #e0e0e0;
-            border-radius: 4px;
-            overflow: hidden;
-            margin-bottom: 20px;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
-            transition: width 0.5s ease;
-        }
-
-        .calibration-screen {
-            text-align: center;
-            padding: 60px 40px;
-        }
-
-        .calibration-screen h1 {
-            font-size: 2.5em;
-            margin-bottom: 20px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .calibration-question {
-            margin: 40px 0;
-            text-align: left;
-        }
-
-        .calibration-question h3 {
-            margin-bottom: 15px;
-            color: #333;
-        }
-
-        .insight-badge {
-            display: inline-block;
-            background: #ffd700;
-            color: #333;
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 600;
-            margin-left: 10px;
-        }
-
-        .reflection-journal {
-            margin-top: 20px;
-            padding: 20px;
-            background: #fff8e1;
-            border-radius: 8px;
-            border-left: 4px solid #ffc107;
-        }
-
-        .completion-certificate {
-            text-align: center;
-            padding: 50px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border-radius: 12px;
-        }
-
-        .completion-certificate h2 {
-            font-size: 2em;
-            margin-bottom: 20px;
-        }
-
-        .path-badge {
-            display: inline-block;
-            background: rgba(255,255,255,0.2);
-            padding: 10px 20px;
-            border-radius: 8px;
-            margin: 10px;
-            font-size: 14px;
         }
 
         @media (max-width: 1024px) {
             .app-container {
                 grid-template-columns: 1fr;
             }
+        }
+
+        /* Sidebar - Navigation */
+        .sidebar {
+            background: var(--background);
+            padding: 25px;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+        }
+
+        @media (min-width: 1025px) {
             .sidebar {
-                position: relative;
-                top: 0;
-                max-height: none;
+                position: sticky;
+                top: 20px;
+                height: fit-content;
+                max-height: calc(100vh - 40px);
+                overflow-y: auto;
             }
         }
 
-        .fade-in {
-            animation: fadeIn 0.5s ease-in;
+        /* Main content area */
+        .main-content {
+            background: var(--background);
+            padding: 40px;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+            max-width: 800px;
         }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
+        /* Headings with proper hierarchy */
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary-dark);
+            line-height: 1.2;
         }
 
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--primary-dark);
+            line-height: 1.3;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.75rem;
+            color: var(--primary-dark);
+        }
+
+        /* Focus visible for keyboard navigation - WCAG 2.4.7 */
+        *:focus {
+            outline: 3px solid var(--focus-ring);
+            outline-offset: 2px;
+        }
+
+        /* Remove focus for mouse users, keep for keyboard */
+        *:focus:not(:focus-visible) {
+            outline: none;
+        }
+
+        *:focus-visible {
+            outline: 3px solid var(--focus-ring);
+            outline-offset: 2px;
+        }
+
+        /* Buttons with proper contrast and sizing */
+        button {
+            font-family: inherit;
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            min-height: 44px; /* WCAG touch target size */
+            padding: 12px 20px;
+        }
+
+        .choice-button {
+            display: block;
+            width: 100%;
+            margin: 12px 0;
+            background: var(--background);
+            border: 2px solid var(--primary-color);
+            color: var(--text-primary);
+            text-align: left;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .choice-button:hover {
+            background: var(--surface);
+            border-color: var(--accent-color);
+            transform: translateX(4px);
+        }
+
+        .choice-button:active {
+            transform: translateX(2px);
+        }
+
+        .primary-button {
+            background: var(--accent-color);
+            color: white;
+            font-weight: bold;
+            border: 2px solid var(--accent-color);
+        }
+
+        .primary-button:hover {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+        }
+
+        /* Concept nodes */
+        .concept-node {
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border: 2px solid var(--border);
+            font-size: 0.95rem;
+        }
+
+        .concept-node.unlocked {
+            background: #e6f7ed;
+            border-color: var(--success-color);
+        }
+
+        .concept-node.locked {
+            background: var(--surface);
+            color: var(--text-secondary);
+            opacity: 0.7;
+        }
+
+        .concept-node.current {
+            background: #fff3cd;
+            border-color: #856404;
+        }
+
+        /* Story and analysis containers with proper contrast */
+        .story-mode,
+        .analysis-mode {
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border: 2px solid var(--border);
+        }
+
+        .story-mode {
+            background: var(--contrast-bg-story);
+            color: var(--contrast-text-on-dark);
+        }
+
+        .story-mode h2,
+        .story-mode h3 {
+            color: var(--contrast-text-on-dark);
+        }
+
+        .analysis-mode {
+            background: var(--contrast-bg-analysis);
+            color: var(--contrast-text-on-dark);
+        }
+
+        .analysis-mode h2,
+        .analysis-mode h3 {
+            color: var(--contrast-text-on-dark);
+        }
+
+        /* Choice container */
+        .choice-container {
+            margin-top: 30px;
+            padding: 20px;
+            background: var(--background);
+            border-radius: 8px;
+            border: 2px solid var(--border);
+        }
+
+        /* Progress bar with text alternative */
+        .progress-container {
+            margin-bottom: 25px;
+        }
+
+        .progress-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: var(--border);
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid var(--primary-color);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-color);
+            transition: width 0.5s ease;
+        }
+
+        /* Stats display */
         .stat-display {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -232,29 +302,158 @@
 
         .stat-box {
             padding: 15px;
-            background: #f5f5f5;
+            background: var(--surface);
             border-radius: 8px;
             text-align: center;
+            border: 1px solid var(--border);
         }
 
         .stat-number {
-            font-size: 24px;
+            font-size: 1.75rem;
             font-weight: bold;
-            color: #667eea;
+            color: var(--accent-color);
+            display: block;
         }
 
         .stat-label {
-            font-size: 12px;
-            color: #666;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
             text-transform: uppercase;
             margin-top: 5px;
+            display: block;
+        }
+
+        /* Badges */
+        .insight-badge {
+            display: inline-block;
+            background: var(--success-color);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .path-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin: 10px;
+            font-size: 1rem;
+            border: 2px solid rgba(255,255,255,0.4);
+        }
+
+        /* Completion certificate */
+        .completion-certificate {
+            text-align: center;
+            padding: 50px 30px;
+            background: var(--contrast-bg-story);
+            color: white;
+            border-radius: 8px;
+        }
+
+        /* Screen reader only content */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+
+        /* Live region for announcements */
+        .live-region {
+            position: absolute;
+            left: -10000px;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+        }
+
+        /* Calibration screen */
+        .calibration-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .calibration-question {
+            margin: 40px 0;
+            text-align: left;
+        }
+
+        /* Animation for content changes */
+        @media (prefers-reduced-motion: no-preference) {
+            .fade-in {
+                animation: fadeIn 0.3s ease-in;
+            }
+
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(10px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            .sidebar,
+            .choice-container {
+                display: none;
+            }
+
+            body {
+                background: white;
+            }
+        }
+
+        /* Additional spacing for readability */
+        p {
+            margin-bottom: 1rem;
+        }
+
+        /* Improved link styles */
+        a {
+            color: var(--accent-color);
+            text-decoration: underline;
+        }
+
+        a:hover {
+            color: var(--accent-hover);
+        }
+
+        a:focus {
+            outline: 3px solid var(--focus-ring);
+            outline-offset: 2px;
         }
     </style>
 </head>
 <body>
+    <!-- Skip link for keyboard users -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Live region for screen reader announcements -->
+    <div aria-live="polite" aria-atomic="true" class="live-region" id="announcements"></div>
+
     <div id="root"></div>
 
     <script>
+        // Announce to screen readers
+        function announce(message) {
+            const announcer = document.getElementById('announcements');
+            announcer.textContent = message;
+        }
+
         // Complete knowledge graph structure
         const podcastContent = {
             concepts: {
@@ -361,12 +560,12 @@ In 15th century France (before Joan's time), villages had sacred groves where sa
 
 What makes these "ecologies"? 
 
-1. **Expectation**: Visions were normal, not pathological
-2. **Structure**: Clear roles for those who receive and those who interpret
-3. **Integration**: Visions informed real decisions (where to hunt, when to plant, who to trust)
-4. **Accountability**: Seers were judged by results over time, not single predictions
+1. Expectation: Visions were normal, not pathological
+2. Structure: Clear roles for those who receive and those who interpret
+3. Integration: Visions informed real decisions (where to hunt, when to plant, who to trust)
+4. Accountability: Seers were judged by results over time, not single predictions
 
-The key insight: these cultures didn't just tolerate visionaries—they *required* them to function.`,
+The key insight: these cultures didn't just tolerate visionaries—they required them to function.`,
                         emotionalArc: 'intellectual interest → recognition of pattern',
                         teachingFunction: 'Establishes baseline of what was lost'
                     },
@@ -425,14 +624,14 @@ What if there was a fourth option? What if this capacity was normal, expected, i
                     type: 'analysis',
                     unlocksConcept: 'joan',
                     content: {
-                        title: 'The Skeptic\'s Dilemma',
+                        title: 'The Sceptic\'s Dilemma',
                         text: `You argue that the scientific method has saved countless lives—antibiotics, vaccines, surgery. Dreams might occasionally align with reality through probability, but that's not a basis for governance.
 
 The researcher nods. "True. And my grandmother used antibiotics when she got pneumonia. This isn't either/or."
 
 She continues: "But consider—your science is brilliant at manipulating matter. Less brilliant at navigating human systems. We have more data than ever, and we're more anxious, divided, and ecologically destructive than ever. What if some types of knowledge don't fit in peer-reviewed journals?"
 
-You're forced to admit: the modern world *is* sleepwalking toward catastrophe despite unprecedented information. 
+You're forced to admit: the modern world is sleepwalking toward catastrophe despite unprecedented information. 
 
 The question isn't "are visions real?" It's "what ways of knowing have we lost, and what's the cost?"`,
                         emotionalArc: 'defensive → grudging admission → curious',
@@ -462,13 +661,13 @@ The question isn't "are visions real?" It's "what ways of knowing have we lost, 
 
 At 13, Joan began hearing voices in her father's garden. She heard St Catherine, St Margaret, St Michael. They told her she'd help crown the French king.
 
-Here's what's remarkable: *this wasn't immediately seen as crazy*. 
+Here's what's remarkable: this wasn't immediately seen as crazy. 
 
-Prophecy was expected. There were many visionaries at the time. When Joan finally approached the dauphin, she was tested—but tested for *authenticity*, not sanity. Does she know things she couldn't know? Do her visions align with orthodox theology?
+Prophecy was expected. There were many visionaries at that time. When Joan finally approached the dauphin, she was tested—but tested for authenticity, not sanity. Does she know things she couldn't know? Do her visions align with orthodox theology?
 
 She passed. For a brief window, Joan operated within a functioning (if strained) ecology of visions.
 
-But by 1431, when she was captured, that ecology had shifted. The same church authorities who once validated her now needed to destroy her. Why? Because she threatened *control*. If any peasant girl can receive direct divine instruction, what's the point of the institutional church?
+But by 1431, when she was captured, that ecology had shifted. The same church authorities who once validated her now needed to destroy her. Why? Because she threatened control. If any peasant girl can receive direct divine instruction, what's the point of the institutional church?
 
 Joan was interrogated for weeks by the greatest theological minds in Europe—all desperately trying to prove her visions were demonic. When that failed, they burned her anyway.
 
@@ -503,20 +702,20 @@ The charge? Heresy. The real crime? Being a vessel for powers beyond institution
                         title: 'The 17th Century Shift',
                         text: `Something changed between 1400 and 1700. Not gradually—suddenly. Three concurrent movements:
 
-**1. The Protestant Reformation**
-- Spirit possession purged from European culture
-- Direct divine experience reserved for scriptural study only
-- Mediumship became "demonic"
+1. The Protestant Reformation
+   - Spirit possession purged from European culture
+   - Direct divine experience reserved for scriptural study only
+   - Mediumship became "demonic"
 
-**2. The Scientific Revolution**
-- The first medical text on "hysteria" was written by a doctor who witnessed witch trials
-- What churches called demonic possession, medicine called pathology
-- Same judgment, different vocabulary
+2. The Scientific Revolution
+   - The first medical text on "hysteria" was written by a doctor who witnessed witch trials
+   - What churches called demonic possession, medicine called pathology
+   - Same judgment, different vocabulary
 
-**3. The Rise of Industrialisation**
-- Factories needed conforming, predictable bodies
-- Sensitivity became liability
-- Those who heard voices couldn't sit at assembly lines for 14 hours
+3. The Rise of Industrialisation
+   - Factories needed conforming, predictable bodies
+   - Sensitivity became liability
+   - Those who heard voices couldn't sit at assembly lines for 14 hours
 
 Joan sits right at this inflection point. Born into a world that still had space for her gifts, dead in a world that couldn't tolerate them.
 
@@ -554,17 +753,17 @@ The 17th century also saw:
 - The acceleration of the slave trade
 - The beginning of industrial warfare
 
-The German witch trials literally arose as explanation for the horror of the Thirty Years War. It was so brutal, so incomprehensible, it *had* to be witchcraft.
+The German witch trials literally arose as explanation for the horror of the Thirty Years War. It was so brutal, so incomprehensible, it had to be witchcraft.
 
 But what if we have it backwards?
 
-What if the witch trials weren't about explaining violence—they were about *enabling* it?
+What if the witch trials weren't about explaining violence—they were about enabling it?
 
 In most traditional cultures, there are intermediaries who dialogue with the dead. They ensure ancestors are honoured, fed, remembered. When the dead are forgotten, some traditions teach they grow hungry. They possess the living. They drive endless appetites.
 
 The 17th century stopped honouring the dead. Stopped listening to those who spoke for the dead. And then wondered why everyone was possessed by unprecedented bloodlust.
 
-The witch trials didn't explain the violence. They were *part* of the violence—the systemic destruction of those who might have helped culture process its grief.`,
+The witch trials didn't explain the violence. They were part of the violence—the systemic destruction of those who might have helped culture process its grief.`,
                         emotionalArc: 'historical interest → horror → metaphysical dread',
                         teachingFunction: 'Connects persecution to unprocessed cultural trauma'
                     },
@@ -597,11 +796,11 @@ The witch trials didn't explain the violence. They were *part* of the violence�
 
 Think about what modernity requires:
 
-**To enslave human beings** → you must be numb to their suffering
-**To destroy ecosystems** → you must be numb to the screams of the forest
-**To work in factories** → you must be numb to soul-crushing repetition
-**To kill with modern weapons** → you must be numb to impossibly loud carnage
-**To vivisect animals** → you must be numb to their terror
+To enslave human beings → you must be numb to their suffering
+To destroy ecosystems → you must be numb to the screams of the forest
+To work in factories → you must be numb to soul-crushing repetition
+To kill with modern weapons → you must be numb to impossibly loud carnage
+To vivisect animals → you must be numb to their terror
 
 Modern culture had to create numbness. The alternative was paralysis.
 
@@ -641,7 +840,7 @@ It's not that something is wrong with sensitive people. It's that sensitive peop
                         title: 'The Seer\'s Role',
                         text: `Walter Brueggemann: "The prophet serves to offer symbols adequate to confront the horror and massiveness of the experience that evokes numbness."
 
-Translation: The seer's job is to WAKE CULTURE UP.
+Translation: The seer's job is to wake culture up.
 
 In traditional societies, sensitivity was distributed:
 - Hunters needed sensitivity to track animals
@@ -658,7 +857,7 @@ The seers cry out: "Wake up! Troy is falling! You're sleepwalking to catastrophe
 
 And culture responds: "You need medication. Here, take this so you can go back to work."
 
-But what if the fringe—the conspiracy theorists, the doomsayers, the weird ones—aren't symptoms of cultural sickness? What if they're *immune responses*?
+But what if the fringe—the conspiracy theorists, the doomsayers, the weird ones—aren't symptoms of cultural sickness? What if they're immune responses?
 
 What if their job is to embody what the dominant culture refuses to feel?`,
                         emotionalArc: 'analytical → sudden recognition → hope',
@@ -681,18 +880,18 @@ What if their job is to embody what the dominant culture refuses to feel?`,
                 fringe_paradox: {
                     id: 'fringe_paradox',
                     type: 'analysis',
-                    unlocksConcept: null, // Final concept
+                    unlocksConcept: null,
                     content: {
                         title: 'Holding Necessary Difference',
                         text: `This is where it gets uncomfortable.
 
 Yes, even conspiracy theorists. Even problematic fringe movements. Here's why:
 
-**The fringe doesn't need to be right to serve a function.**
+The fringe doesn't need to be right to serve a function.
 
 When mainstream culture becomes too rigid, too controlled, too conformist—the fringe absorbs and expresses what can't be said. Sometimes brilliantly. Sometimes disastrously. 
 
-Example: Anti-vax movements are responding to something real—medical establishments HAVE lied, corporations DO prioritise profit over safety, informed consent HAS been violated. The specific conclusions might be wrong, but the underlying feeling of "we're not being told the truth" is valid.
+Example: Anti-vaccination movements are responding to something real—medical establishments have lied, corporations do prioritise profit over safety, informed consent has been violated. The specific conclusions might be wrong, but the underlying feeling of "we're not being told the truth" is valid.
 
 The solution isn't to mock them into silence. It's to:
 
@@ -707,7 +906,7 @@ Scientific history is full of ideas that were "fringe" before they were mainstre
 
 The person saying "the emperor has no clothes" is vital—even when they're sometimes wrong, even when they're sometimes annoying, even when their delivery is imperfect.
 
-This doesn't mean "anything goes." It means: Diverse ecology requires ACTUAL diversity, not just demographic diversity that thinks identically.
+This doesn't mean "anything goes." It means: diverse ecology requires actual diversity, not just demographic diversity that thinks identically.
 
 Can you hold space for people who see differently, without requiring them to see like you?`,
                         emotionalArc: 'resistance → discomfort → expanded capacity',
@@ -715,7 +914,7 @@ Can you hold space for people who see differently, without requiring them to see
                     },
                     choices: [
                         {
-                            text: 'I understand now. Completion.',
+                            text: 'I understand now. Show me completion.',
                             leads: 'completion_scholar',
                             pathType: 'scholar'
                         },
@@ -751,7 +950,7 @@ Compare that to modern "psychics":
 - Social media rewards increasingly dramatic claims
 - No elders to say "That's your ego, not spirit"
 
-**The difference isn't the gift. It's the container.**
+The difference isn't the gift. It's the container.
 
 In your life right now:
 - Who could hold this with you?
@@ -794,7 +993,7 @@ The work of our generation might be: rebuilding ecologies of vision in the ruins
                             'The fringe serves necessary cultural function',
                             'Holding paradox is prerequisite for wisdom'
                         ],
-                        nextSteps: 'You\'ve grasped the intellectual architecture. Now: Find one person doing this embodied work. Interview them. Notice what they understand that didn\'t make it into books.'
+                        nextSteps: 'You\'ve grasped the intellectual architecture. Now: find one person doing this embodied work. Interview them. Notice what they understand that didn\'t make it into books.'
                     }
                 },
 
@@ -812,7 +1011,25 @@ The work of our generation might be: rebuilding ecologies of vision in the ruins
                             'Community accountability prevents spiritual grift',
                             'This work is multi-generational'
                         ],
-                        nextSteps: 'Begin: Find one other person working with these questions. Meet monthly. Share experiences. Test intuitions. Build the container together.'
+                        nextSteps: 'Begin: find one other person working with these questions. Meet monthly. Share experiences. Test intuitions. Build the container together.'
+                    }
+                },
+
+                completion_honest: {
+                    id: 'completion_honest',
+                    type: 'completion',
+                    completion: {
+                        pathType: 'Scholar',
+                        title: 'The Honest Path',
+                        insights: [
+                            'Discomfort is part of real learning',
+                            'Holding paradox is harder than taking sides',
+                            'Cultural change requires uncomfortable conversation',
+                            'The fringe challenges us for good reason',
+                            'Wisdom means staying in the question',
+                            'Terror and necessity often arrive together'
+                        ],
+                        nextSteps: 'Stay with the discomfort. Real transformation happens at the edges of your certainty. Find others willing to sit in the questions with you.'
                     }
                 }
             }
@@ -876,6 +1093,7 @@ The work of our generation might be: rebuilding ecologies of vision in the ruins
             updateGameState({ calibrationResponses: newResponses });
 
             if (newResponses.length === calibrationQuestions.length) {
+                announce('Calibrating your journey path');
                 setTimeout(() => {
                     const pathCounts = { novice: 0, scholar: 0, practitioner: 0 };
                     newResponses.forEach(r => pathCounts[r]++);
@@ -888,6 +1106,7 @@ The work of our generation might be: rebuilding ecologies of vision in the ruins
                         pathType: dominantPath,
                         currentScenario: 'opening'
                     });
+                    announce(`Starting your ${dominantPath} journey`);
                 }, 500);
             }
         }
@@ -897,6 +1116,12 @@ The work of our generation might be: rebuilding ecologies of vision in the ruins
             const newUnlocked = currentScenarioData.unlocksConcept 
                 ? [...gameState.unlockedConcepts, currentScenarioData.unlocksConcept]
                 : gameState.unlockedConcepts;
+
+            // Announce concept unlock
+            if (currentScenarioData.unlocksConcept) {
+                const conceptTitle = podcastContent.concepts[currentScenarioData.unlocksConcept].title;
+                announce(`New concept unlocked: ${conceptTitle}`);
+            }
 
             updateGameState({
                 currentScenario: nextScenarioId,
@@ -912,18 +1137,21 @@ The work of our generation might be: rebuilding ecologies of vision in the ruins
         }
 
         function resetJourney() {
-            localStorage.removeItem('visionaryJourney');
-            gameState = {
-                currentScenario: null,
-                unlockedConcepts: [],
-                visitedScenarios: [],
-                pathType: null,
-                insights: 0,
-                calibrationComplete: false,
-                reflections: [],
-                calibrationResponses: []
-            };
-            render();
+            if (confirm('Are you sure you want to start a new journey? Your progress will be lost.')) {
+                localStorage.removeItem('visionaryJourney');
+                gameState = {
+                    currentScenario: null,
+                    unlockedConcepts: [],
+                    visitedScenarios: [],
+                    pathType: null,
+                    insights: 0,
+                    calibrationComplete: false,
+                    reflections: [],
+                    calibrationResponses: []
+                };
+                announce('Journey reset. Starting new calibration.');
+                render();
+            }
         }
 
         // Rendering Functions
@@ -932,9 +1160,9 @@ The work of our generation might be: rebuilding ecologies of vision in the ruins
             const isComplete = currentQuestionIndex >= calibrationQuestions.length;
 
             let html = `
-                <div class="main-content calibration-screen fade-in">
+                <main id="main-content" class="main-content calibration-screen fade-in">
                     <h1>The Visionary's Journey</h1>
-                    <p style="font-size: 1.2em; color: #666; margin-bottom: 40px;">
+                    <p style="font-size: 1.2em; color: var(--text-secondary); margin-bottom: 40px;">
                         An interactive exploration of how cultures honour—or destroy—those who see differently
                     </p>
             `;
@@ -943,23 +1171,29 @@ The work of our generation might be: rebuilding ecologies of vision in the ruins
                 const question = calibrationQuestions[currentQuestionIndex];
                 html += `
                     <div class="calibration-question fade-in">
-                        <h3>${question.q}</h3>
-                        ${question.options.map(opt => `
-                            <button class="choice-button" onclick="handleCalibrationAnswer('${opt.type}')">
-                                ${opt.text}
-                            </button>
-                        `).join('')}
+                        <h2 id="question-${currentQuestionIndex}">${question.q}</h2>
+                        <div role="group" aria-labelledby="question-${currentQuestionIndex}">
+                            ${question.options.map((opt, i) => `
+                                <button 
+                                    class="choice-button" 
+                                    onclick="handleCalibrationAnswer('${opt.type}')"
+                                    aria-label="${opt.text}"
+                                >
+                                    ${opt.text}
+                                </button>
+                            `).join('')}
+                        </div>
                     </div>
                 `;
             } else {
                 html += `
-                    <div class="fade-in" style="margin-top: 40px; color: #667eea;">
-                        <p>Calibrating your journey path...</p>
+                    <div class="fade-in" style="margin-top: 40px; color: var(--accent-color);">
+                        <p role="status">Calibrating your journey path...</p>
                     </div>
                 `;
             }
 
-            html += `</div>`;
+            html += `</main>`;
             return html;
         }
 
@@ -967,53 +1201,58 @@ The work of our generation might be: rebuilding ecologies of vision in the ruins
             const concepts = Object.values(podcastContent.concepts);
             
             return `
-                <div class="sidebar">
-                    <h2 style="margin-bottom: 20px; color: #667eea;">Journey Map</h2>
+                <nav class="sidebar" aria-label="Journey progress">
+                    <h2>Journey Map</h2>
                     
                     <div class="stat-display">
                         <div class="stat-box">
-                            <div class="stat-number">${gameState.insights}</div>
-                            <div class="stat-label">Insights</div>
+                            <span class="stat-number">${gameState.insights}</span>
+                            <span class="stat-label">Insights</span>
                         </div>
                         <div class="stat-box">
-                            <div class="stat-number">${gameState.unlockedConcepts.length}/6</div>
-                            <div class="stat-label">Concepts</div>
+                            <span class="stat-number">${gameState.unlockedConcepts.length}/6</span>
+                            <span class="stat-label">Concepts</span>
                         </div>
                     </div>
 
-                    <div class="concept-map">
+                    <section aria-label="Concept map">
+                        <h3 class="sr-only">Available Concepts</h3>
                         ${concepts.map(concept => {
                             const isUnlocked = gameState.unlockedConcepts.includes(concept.id);
                             const prereqsMet = concept.prereqs.every(p => gameState.unlockedConcepts.includes(p));
                             const className = isUnlocked ? 'unlocked' : (prereqsMet ? 'available' : 'locked');
                             
                             return `
-                                <div class="concept-node ${className}">
+                                <div class="concept-node ${className}" role="listitem">
                                     <strong>${concept.title}</strong>
-                                    ${isUnlocked ? '<span class="insight-badge">✓</span>' : ''}
-                                    <div style="font-size: 12px; margin-top: 5px; color: #666;">
+                                    ${isUnlocked ? '<span class="insight-badge" aria-label="Unlocked">✓</span>' : ''}
+                                    <div style="font-size: 0.95rem; margin-top: 5px; color: inherit;">
                                         ${concept.description}
                                     </div>
+                                    ${!isUnlocked && !prereqsMet ? '<span class="sr-only">Locked - complete prerequisites first</span>' : ''}
                                 </div>
                             `;
                         }).join('')}
-                    </div>
+                    </section>
 
-                    <div style="margin-top: 30px; padding: 15px; background: #f5f5f5; border-radius: 8px; font-size: 13px;">
+                    <div style="margin-top: 30px; padding: 15px; background: var(--surface); border-radius: 8px; font-size: 0.95rem; border: 1px solid var(--border);">
                         <strong>Your Path:</strong> ${gameState.pathType || 'Discovering...'}
                     </div>
-                </div>
+                </nav>
             `;
         }
 
         function renderProgressBar() {
             const total = Object.keys(podcastContent.scenarios).length - 3;
             const current = gameState.visitedScenarios.length;
-            const percentage = (current / total) * 100;
+            const percentage = Math.round((current / total) * 100);
             
             return `
-                <div class="progress-bar">
-                    <div class="progress-fill" style="width: ${percentage}%;"></div>
+                <div class="progress-container">
+                    <span class="progress-label" id="progress-label">Journey Progress: ${current} of ${total} scenarios completed</span>
+                    <div class="progress-bar" role="progressbar" aria-labelledby="progress-label" aria-valuenow="${percentage}" aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress-fill" style="width: ${percentage}%;"></div>
+                    </div>
                 </div>
             `;
         }
@@ -1024,10 +1263,12 @@ The work of our generation might be: rebuilding ecologies of vision in the ruins
 
             const isStory = scenario.type === 'story';
             const containerClass = isStory ? 'story-mode' : 'analysis-mode';
+            const typeLabel = isStory ? 'Story' : 'Analysis';
 
             let html = `
-                <div class="${containerClass}">
-                    <h2 style="margin-bottom: 20px;">${scenario.content.title}</h2>
+                <article class="${containerClass}">
+                    <span class="sr-only">${typeLabel} section</span>
+                    <h2>${scenario.content.title}</h2>
                     <div style="font-size: 1.1em; line-height: 1.8; white-space: pre-line;">
                         ${scenario.content.text}
                     </div>
@@ -1036,19 +1277,23 @@ The work of our generation might be: rebuilding ecologies of vision in the ruins
             if (scenario.choices) {
                 html += `
                     <div class="choice-container">
-                        <h3 style="margin-bottom: 15px; color: #333;">
-                            What resonates with you?
-                        </h3>
-                        ${scenario.choices.map((choice, idx) => `
-                            <button class="choice-button" onclick="handleChoice('${choice.leads}', '${choice.text.replace(/'/g, "\\'")}')">
-                                ${choice.text}
-                            </button>
-                        `).join('')}
+                        <h3>What resonates with you?</h3>
+                        <div role="group" aria-label="Choose your next step">
+                            ${scenario.choices.map((choice, idx) => `
+                                <button 
+                                    class="choice-button" 
+                                    onclick="handleChoice('${choice.leads}', \`${choice.text.replace(/`/g, '\\`')}\`)"
+                                    aria-label="Choice ${idx + 1}: ${choice.text}"
+                                >
+                                    ${choice.text}
+                                </button>
+                            `).join('')}
+                        </div>
                     </div>
                 `;
             }
 
-            html += `</div>`;
+            html += `</article>`;
             return html;
         }
 
@@ -1057,42 +1302,45 @@ The work of our generation might be: rebuilding ecologies of vision in the ruins
             const completion = scenario.completion;
 
             return `
-                <div class="main-content">
+                <main id="main-content" class="main-content">
                     <div class="completion-certificate fade-in">
-                        <h2>Journey Complete</h2>
+                        <h1>Journey Complete</h1>
                         <div class="path-badge">
                             You walked the ${completion.pathType} path
                         </div>
 
-                        <div style="margin-top: 40px; text-align: left; background: rgba(255,255,255,0.1); padding: 30px; border-radius: 8px;">
-                            <h3 style="margin-bottom: 20px;">Insights Gained:</h3>
-                            ${completion.insights.map(insight => `
-                                <div style="margin-bottom: 15px; padding-left: 20px; position: relative;">
-                                    <span style="position: absolute; left: 0;">✦</span>
-                                    ${insight}
-                                </div>
-                            `).join('')}
-                        </div>
+                        <section style="margin-top: 40px; text-align: left; background: rgba(255,255,255,0.1); padding: 30px; border-radius: 8px;">
+                            <h2>Insights Gained:</h2>
+                            <ul style="list-style: none; padding: 0;">
+                                ${completion.insights.map(insight => `
+                                    <li style="margin-bottom: 15px; padding-left: 20px; position: relative;">
+                                        <span style="position: absolute; left: 0;" aria-hidden="true">✦</span>
+                                        ${insight}
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </section>
 
-                        <div style="margin-top: 30px; padding: 20px; background: rgba(255,255,255,0.1); border-radius: 8px;">
-                            <h3 style="margin-bottom: 10px;">What's Next?</h3>
+                        <section style="margin-top: 30px; padding: 20px; background: rgba(255,255,255,0.1); border-radius: 8px;">
+                            <h2>What's Next?</h2>
                             <p>${completion.nextSteps}</p>
-                        </div>
+                        </section>
 
                         <div style="margin-top: 40px;">
-                            <p style="font-size: 14px; opacity: 0.8;">
+                            <p style="font-size: 1rem; opacity: 0.9;">
                                 You made ${gameState.insights} choices across ${gameState.visitedScenarios.length} scenarios
                             </p>
                         </div>
 
                         <button 
                             onclick="resetJourney()"
-                            style="margin-top: 30px; padding: 15px 40px; background: white; color: #667eea; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer;"
+                            class="primary-button"
+                            style="margin-top: 30px;"
                         >
                             Begin a New Journey
                         </button>
                     </div>
-                </div>
+                </main>
             `;
         }
 
@@ -1101,6 +1349,11 @@ The work of our generation might be: rebuilding ecologies of vision in the ruins
             
             if (!gameState.calibrationComplete) {
                 root.innerHTML = renderCalibrationScreen();
+                // Set focus to first button for keyboard users
+                setTimeout(() => {
+                    const firstButton = document.querySelector('.choice-button');
+                    if (firstButton) firstButton.focus();
+                }, 100);
                 return;
             }
 
@@ -1114,18 +1367,30 @@ The work of our generation might be: rebuilding ecologies of vision in the ruins
             root.innerHTML = `
                 <div class="app-container">
                     ${renderSidebar()}
-                    <div class="main-content fade-in">
+                    <main id="main-content" class="main-content fade-in">
                         ${renderProgressBar()}
                         ${renderScenario()}
-                    </div>
+                    </main>
                 </div>
             `;
+
+            // Set focus to main content for keyboard users after navigation
+            setTimeout(() => {
+                const mainContent = document.getElementById('main-content');
+                if (mainContent) {
+                    mainContent.setAttribute('tabindex', '-1');
+                    mainContent.focus();
+                    mainContent.removeAttribute('tabindex');
+                }
+            }, 100);
         }
 
         // Initial render
-        document.addEventListener('DOMContentLoaded', () => {
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', render);
+        } else {
             render();
-        });
+        }
     </script>
 </body>
 </html>
